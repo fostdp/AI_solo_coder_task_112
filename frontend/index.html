@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>单词拼写冲刺</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="game-container">
+    <!-- 模式选择界面 -->
+    <div class="mode-screen" id="modeScreen">
+      <h1 class="game-title">单词拼写冲刺</h1>
+      <p class="game-description">选择游戏模式开始挑战</p>
+      
+      <div class="mode-selection">
+        <button class="mode-btn" id="singleModeBtn">
+          <div class="mode-icon">🎮</div>
+          <div class="mode-name">单人模式</div>
+          <div class="mode-desc">60秒拼写挑战</div>
+        </button>
+        <button class="mode-btn" id="battleModeBtn">
+          <div class="mode-icon">⚔️</div>
+          <div class="mode-name">对战模式</div>
+          <div class="mode-desc">双人在线PK</div>
+        </button>
+      </div>
+      
+      <div class="high-score">
+        <span>最高分: </span>
+        <span id="highScore">0</span>
+      </div>
+    </div>
+
+    <!-- 词库选择界面（单人模式） -->
+    <div class="vocab-screen" id="vocabScreen" style="display: none;">
+      <button class="back-btn" id="backToModeBtn1">← 返回</button>
+      <h2 class="screen-title">选择词库</h2>
+      
+      <div class="vocab-selection">
+        <button class="vocab-btn" data-vocab="cet4">
+          <div class="vocab-icon">📚</div>
+          <div class="vocab-name">四级词汇</div>
+          <div class="vocab-desc">CET-4</div>
+        </button>
+        <button class="vocab-btn" data-vocab="cet6">
+          <div class="vocab-icon">📖</div>
+          <div class="vocab-name">六级词汇</div>
+          <div class="vocab-desc">CET-6</div>
+        </button>
+        <button class="vocab-btn" data-vocab="ielts">
+          <div class="vocab-icon">🌍</div>
+          <div class="vocab-name">雅思词汇</div>
+          <div class="vocab-desc">IELTS</div>
+        </button>
+      </div>
+      
+      <div class="error-words-toggle">
+        <label class="toggle-label">
+          <input type="checkbox" id="errorWordsCheckbox">
+          <span class="toggle-text">优先练习易错词</span>
+        </label>
+      </div>
+      
+      <button class="start-btn" id="startGameBtn">开始游戏</button>
+    </div>
+
+    <!-- 对战房间选择界面 -->
+    <div class="room-screen" id="roomScreen" style="display: none;">
+      <button class="back-btn" id="backToModeBtn2">← 返回</button>
+      <h2 class="screen-title">对战模式</h2>
+      
+      <div class="room-actions">
+        <button class="room-action-btn" id="createRoomBtn">
+          <div class="room-action-icon">➕</div>
+          <div class="room-action-name">创建房间</div>
+        </button>
+        <div class="join-room-section">
+          <input type="text" class="room-code-input" id="roomCodeInput" placeholder="输入房间号" maxlength="6">
+          <button class="room-action-btn" id="joinRoomBtn">
+            <div class="room-action-icon">🚪</div>
+            <div class="room-action-name">加入房间</div>
+          </button>
+        </div>
+      </div>
+      
+      <div class="battle-vocab-select" id="battleVocabSelect" style="display: none;">
+        <h3>选择词库（房主选择）</h3>
+        <div class="vocab-selection mini">
+          <button class="vocab-btn mini" data-vocab="cet4">
+            <div class="vocab-name">四级</div>
+          </button>
+          <button class="vocab-btn mini" data-vocab="cet6">
+            <div class="vocab-name">六级</div>
+          </button>
+          <button class="vocab-btn mini" data-vocab="ielts">
+            <div class="vocab-name">雅思</div>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 房间等待界面 -->
+    <div class="waiting-screen" id="waitingScreen" style="display: none;">
+      <button class="back-btn" id="leaveRoomBtn">← 离开房间</button>
+      <h2 class="screen-title">等待玩家</h2>
+      
+      <div class="room-info">
+        <div class="room-code-display">
+          <span class="room-code-label">房间号</span>
+          <span class="room-code" id="waitingRoomCode">ABC123</span>
+        </div>
+        <div class="room-vocab-display">
+          <span id="roomVocabName">四级词汇</span>
+        </div>
+      </div>
+      
+      <div class="players-list">
+        <div class="player-item" id="player1Status">
+          <div class="player-avatar">👤</div>
+          <div class="player-info">
+            <div class="player-name" id="player1Name">玩家1</div>
+            <div class="player-status" id="player1ReadyStatus">未准备</div>
+          </div>
+        </div>
+        <div class="player-item" id="player2Status">
+          <div class="player-avatar">👤</div>
+          <div class="player-info">
+            <div class="player-name" id="player2Name">等待加入...</div>
+            <div class="player-status" id="player2ReadyStatus">未准备</div>
+          </div>
+        </div>
+      </div>
+      
+      <button class="ready-btn" id="readyBtn">准备</button>
+      <p class="waiting-hint" id="waitingHint">等待其他玩家准备...</p>
+    </div>
+
+    <!-- 游戏界面（单人/对战共用） -->
+    <div class="game-screen" id="gameScreen" style="display: none;">
+      <div class="opponent-info" id="opponentInfo" style="display: none;">
+        <div class="opponent-stats">
+          <span class="opponent-name" id="opponentName">对手</span>
+          <span class="opponent-score">得分: <span id="opponentScore">0</span></span>
+        </div>
+        <div class="my-stats">
+          <span class="my-name" id="myName">我</span>
+          <span class="my-score">得分: <span id="myBattleScore">0</span></span>
+        </div>
+      </div>
+      
+      <div class="game-header" id="singlePlayerHeader">
+        <div class="timer">
+          <span class="timer-label">剩余时间</span>
+          <span class="timer-value" id="timerValue">60</span>
+        </div>
+        <div class="score">
+          <span class="score-label">得分</span>
+          <span class="score-value" id="scoreValue">0</span>
+        </div>
+        <div class="word-count">
+          <span class="count-label">正确/总数</span>
+          <span class="count-value"><span id="correctCount">0</span>/<span id="totalCount">0</span></span>
+        </div>
+      </div>
+
+      <div class="word-section">
+        <div class="chinese-meaning" id="chineseMeaning"></div>
+        <div class="letter-boxes" id="letterBoxes"></div>
+      </div>
+
+      <div class="input-section">
+        <input type="text" class="word-input" id="wordInput" placeholder="输入单词..." autocomplete="off" autofocus>
+        <button class="submit-btn" id="submitBtn">提交</button>
+      </div>
+
+      <div class="feedback" id="feedback"></div>
+    </div>
+
+    <!-- 结果界面（单人） -->
+    <div class="result-screen" id="resultScreen" style="display: none;">
+      <h2 class="result-title">游戏结束</h2>
+      <div class="result-stats">
+        <div class="stat-item">
+          <span class="stat-label">最终得分</span>
+          <span class="stat-value" id="finalScore">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">正确单词</span>
+          <span class="stat-value" id="finalCorrect">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">尝试总数</span>
+          <span class="stat-value" id="finalTotal">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">正确率</span>
+          <span class="stat-value" id="finalAccuracy">0%</span>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="restart-btn" id="restartBtn">再来一局</button>
+        <button class="home-btn" id="homeBtn">返回首页</button>
+      </div>
+    </div>
+
+    <!-- 对战结果界面 -->
+    <div class="battle-result-screen" id="battleResultScreen" style="display: none;">
+      <h2 class="battle-result-title" id="battleResultTitle">比赛结束</h2>
+      
+      <div class="battle-result-players">
+        <div class="battle-result-player" id="battleResultPlayer1">
+          <div class="battle-result-avatar">👤</div>
+          <div class="battle-result-name" id="battleResultName1">玩家1</div>
+          <div class="battle-result-score" id="battleResultScore1">0</div>
+        </div>
+        <div class="battle-vs">VS</div>
+        <div class="battle-result-player" id="battleResultPlayer2">
+          <div class="battle-result-avatar">👤</div>
+          <div class="battle-result-name" id="battleResultName2">玩家2</div>
+          <div class="battle-result-score" id="battleResultScore2">0</div>
+        </div>
+      </div>
+      
+      <div class="battle-result-actions">
+        <button class="home-btn" id="battleHomeBtn">返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vocabularies/cet4.js"></script>
+  <script src="js/vocabularies/cet6.js"></script>
+  <script src="js/vocabularies/ielts.js"></script>
+  <script src="js/words.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
